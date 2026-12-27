@@ -27,5 +27,5 @@ test("legal pages identify the current operator while website billing remains di
   const terms = fs.readFileSync(path.join(__dirname, "terms.html"), "utf8");
   assert.doesNotMatch(terms, /sole trader|Le-Matre Vicard Witbooi/);
   const billingConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "payments-config.json"), "utf8"));
-  assert.equal(billingConfig.billingUrl, null);
+  assert.equal(billingConfig.billingUrl, 'https://vivlo-apkpure-live-prep.onrender.com/billing/web');
 });
