@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { validatedBillingUrl } = require("./payments.js");
 
 test("billing is unavailable until an explicit URL is configured", () => {
@@ -15,4 +17,15 @@ test("only an HTTPS account-linked billing page can be configured", () => {
     "https://buy.stripe.com/unlinked", "https://billing.example.com/billing/web?token=secret",
     "https://billing.example.com/billing/web#token", "/billing/web"
   ]) assert.throws(() => validatedBillingUrl(value));
+});
+
+test("legal pages identify the current operator while website billing remains disabled", () => {
+  for (const name of ["terms.html", "privacy.html", "delete-account.html", "support.html", "payments.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, name), "utf8");
+    assert.match(html, /Veridian Flow Ltd \(Company No\. 17642508\)/, `${name} identifies the operator`);
+  }
+  const terms = fs.readFileSync(path.join(__dirname, "terms.html"), "utf8");
+  assert.doesNotMatch(terms, /sole trader|Le-Matre Vicard Witbooi/);
+  const billingConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "payments-config.json"), "utf8"));
+  assert.equal(billingConfig.billingUrl, null);
 });
